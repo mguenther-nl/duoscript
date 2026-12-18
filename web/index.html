@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; manifest-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; script-src 'self'; worker-src 'self' blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>DuoScript</title>
+<meta name="description" content="Decode a DuoScript page – a 1992 paper data format – from a photo or a scan, or create your own. Runs entirely in your browser.">
+<meta name="theme-color" content="#f4f1ea">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="DuoScript">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23f4f1ea'/%3E%3Crect x='1' y='1' width='5' height='5'/%3E%3Crect x='10' y='1' width='5' height='5'/%3E%3Crect x='1' y='10' width='5' height='5'/%3E%3Crect x='10' y='10' width='5' height='5'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --paper: #f4f1ea; --card: #fffdf8; --ink: #161514; --muted: #6b665d; --line: #d9d3c6;
+    --accent: #161514; --good: #2f6b3a; --fair: #b7862b; --lost: #a23a2a;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --paper: #191816; --card: #22211e; --ink: #f1ede4; --muted: #a39d91; --line: #3a3833; --accent: #f1ede4; }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  a { color: var(--ink); text-underline-offset: 3px; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.55 var(--sans);
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  main { max-width: 680px; margin: 0 auto; padding: 32px 20px 64px; }
+  header { display: flex; gap: 18px; align-items: center; margin-bottom: 8px; }
+  .mark { width: 54px; height: 54px; flex: none; position: relative; }
+  .mark i { position: absolute; width: 16px; height: 16px; background: var(--ink); }
+  .mark i:nth-child(1) { left: 0; top: 0; } .mark i:nth-child(2) { right: 0; top: 0; }
+  .mark i:nth-child(3) { left: 0; bottom: 0; } .mark i:nth-child(4) { right: 0; bottom: 0; }
+  .mark b { position: absolute; inset: 19px; background:
+    repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 4px),
+    repeating-linear-gradient(0deg, transparent 0 2px, var(--paper) 2px 4px); opacity: .85; }
+  h1 { font: 700 30px/1.1 var(--sans); letter-spacing: -0.02em; margin: 0; }
+  .sub { font-family: var(--mono); font-size: 13px; color: var(--muted); margin-top: 4px; }
+  p.lead { margin: 18px 0 26px; }
+  .privacy { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; color: var(--muted);
+    border-left: 3px solid var(--ink); padding: 2px 0 2px 12px; margin: 0 0 28px; }
+  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .btn { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 12px 16px;
+    border: 2px solid var(--ink); border-radius: 10px; background: var(--card); color: var(--ink);
+    font: 600 16px/1.2 var(--sans); cursor: pointer; text-align: center; user-select: none; }
+  .btn.primary { background: var(--ink); color: var(--paper); }
+  .btn:active { transform: translateY(1px); }
+  .btn:focus-within, .btn:focus-visible { outline: 3px solid #6b8fd6; outline-offset: 2px; }
+  .btn input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+  .link { background: none; border: 0; padding: 0; color: var(--ink); font: inherit; text-decoration: underline;
+    text-underline-offset: 3px; cursor: pointer; }
+  .offline { margin: -6px 0 0; font-size: 14px; color: var(--muted); }
+  .alt { margin-top: 14px; font-size: 15px; color: var(--muted); }
+  #drop { margin-top: 18px; border: 2px dashed var(--line); border-radius: 10px; padding: 18px; text-align: center;
+    color: var(--muted); font-size: 15px; }
+  #drop.over { border-color: var(--ink); color: var(--ink); }
+  @media (hover: none) { #drop { display: none; } }
+  #status { margin-top: 26px; display: flex; align-items: center; gap: 12px; font-family: var(--mono); font-size: 14px; }
+  .spin { width: 18px; height: 18px; border: 3px solid var(--line); border-top-color: var(--ink); border-radius: 50%;
+    animation: spin .8s linear infinite; flex: none; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  #preview { margin-top: 18px; }
+  #preview canvas { display: block; max-width: 100%; max-height: 260px; border-radius: 8px; border: 1px solid var(--line); }
+  body.busy #preview canvas { opacity: .55; }
+  #error { margin-top: 22px; padding: 14px 16px; border-radius: 10px; background: color-mix(in srgb, var(--lost) 12%, var(--card));
+    border: 1px solid color-mix(in srgb, var(--lost) 40%, transparent); white-space: pre-line; font-size: 15px; }
+  #result { margin-top: 28px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 20px; }
+  #result h2 { margin: 0 0 4px; font-size: 19px; }
+  #meta { font-family: var(--mono); font-size: 13px; color: var(--muted); }
+  .warn { margin: 10px 0 0; padding: 10px 12px; border-radius: 8px; font-size: 14px;
+    background: color-mix(in srgb, var(--fair) 14%, var(--card)); border: 1px solid color-mix(in srgb, var(--fair) 45%, transparent); }
+  .res-grid { display: grid; grid-template-columns: 1fr 88px; gap: 16px; margin-top: 14px; align-items: start; }
+  textarea { width: 100%; min-height: 260px; resize: vertical; padding: 12px; border-radius: 8px; border: 1px solid var(--line);
+    background: var(--paper); color: var(--ink); font: 14px/1.5 var(--mono); }
+  .rich { max-height: 420px; overflow: auto; padding: 14px 16px; border-radius: 8px; border: 1px solid var(--line);
+    background: var(--paper); font: 16px/1.6 Georgia, "Times New Roman", serif; }
+  .rich h2 { font-size: 21px; line-height: 1.25; margin: 0 0 10px; }
+  .rich h3 { font-size: 17px; margin: 18px 0 6px; }
+  .rich p { margin: 0 0 12px; }
+  .rich a { color: inherit; }
+  #map { display: grid; gap: 2px; width: 88px; }
+  .blk { aspect-ratio: 28 / 40; border-radius: 2px; }
+  .blk.good { background: var(--good); } .blk.fair { background: var(--fair); } .blk.lost { background: var(--lost); }
+  .maplabel { font-size: 11px; color: var(--muted); margin-top: 6px; line-height: 1.3; }
+  .row { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+  .row .btn { min-height: 44px; flex: 1 1 140px; }
+  .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin: 22px 0 4px; border: 2px solid var(--ink); border-radius: 10px; overflow: hidden; }
+  .modes button { border: 0; background: var(--card); color: var(--ink); font: 600 15px/1.2 var(--sans); padding: 11px 8px; cursor: pointer; }
+  .modes button[aria-selected="true"] { background: var(--ink); color: var(--paper); }
+  .modes button:focus-visible { outline: 3px solid #6b8fd6; outline-offset: -3px; }
+  .ctext { min-height: 200px; margin-bottom: 6px; font: 15px/1.5 var(--sans); }
+  .cfile-info, .cinfo { font-family: var(--mono); font-size: 13px; color: var(--muted); min-height: 1.4em; margin-bottom: 10px; }
+  .cinfo { margin: 12px 0 14px; }
+  #mode-create .actions > * { min-width: 0; }
+  .sizepick { justify-content: space-between; overflow: hidden; }
+  .sizepick select { flex: 1; min-width: 0; border: 0; background: transparent; color: inherit; font: 500 15px/1.2 var(--sans); text-align: right; }
+  .cmake { width: 100%; }
+  .cmake:disabled { opacity: .4; cursor: default; }
+  .card { margin-top: 28px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 20px; }
+  .card h2 { margin: 0 0 4px; font-size: 19px; }
+  .mono-meta { font-family: var(--mono); font-size: 13px; color: var(--muted); }
+  .ccheck { margin: 10px 0 12px; font-size: 14px; }
+  .ccheck.ok { color: var(--good); } .ccheck.bad { color: var(--lost); }
+  #cpreview canvas { display: block; max-width: 100%; max-height: 420px; image-rendering: pixelated; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+  section.tips { margin-top: 40px; }
+  section.tips h2 { font-size: 17px; margin: 0 0 8px; }
+  section.tips ul { margin: 0; padding-left: 20px; color: var(--muted); font-size: 15px; }
+  footer { margin-top: 44px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+  footer .lang:not([hidden]) { display: block; margin-top: 8px; }
+  footer a { color: inherit; }
+  @media (max-width: 480px) {
+    main { padding-top: 22px; }
+    h1 { font-size: 26px; }
+    .actions { grid-template-columns: 1fr; }
+    .res-grid { grid-template-columns: 1fr; }
+    #map { width: 120px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></div>
+    <div>
+      <h1>DuoScript</h1>
+      <div class="sub" data-i18n="header.sub">paper data format · 1992 · rebuilt 2026</div>
+    </div>
+  </header>
+
+  <nav class="modes" role="tablist" aria-label="Mode" data-i18n-attr="aria-label:tabs.label">
+    <button role="tab" id="tab-decode" type="button" aria-controls="mode-decode" aria-selected="true" data-i18n="tab.decode">Decode DuoScript</button>
+    <button role="tab" id="tab-create" type="button" aria-controls="mode-create" aria-selected="false" data-i18n="tab.create">Create DuoScript</button>
+  </nav>
+
+  <div id="mode-decode" role="tabpanel" aria-labelledby="tab-decode">
+  <p class="lead" data-i18n="decode.lead">Take a photo of a printed DuoScript page – or choose a scan – and get the text back. Crooked, torn or stained pages are fine, as long as enough of the code survives.</p>
+
+  <p class="privacy"><span data-i18n="decode.privacy">Everything happens on this device. The image is never uploaded, this page loads nothing from other sites, and after the first visit it works offline. Add it to your home screen to use it like an app and open it once from there.</span></p>
+  <p class="offline" id="offline" hidden data-i18n="decode.offline">✓ Ready to use offline.</p>
+
+  <div class="actions">
+    <label class="btn primary" for="camera"><span data-i18n="decode.camera">Take a photo</span><input id="camera" type="file" accept="image/*" capture="environment"></label>
+    <label class="btn" for="file"><span data-i18n="decode.file">Choose an image</span><input id="file" type="file" accept="image/*"></label>
+  </div>
+  <div class="alt" data-i18n-html="decode.alt">No page at hand? <button class="link" id="sample" type="button">Try a simulated torn page</button>, <a href="samples/article-page.pdf">print the whole article on one A4 page</a> or <a href="samples/test-page.pdf">print a smaller test page</a>.</div>
+  <div id="drop" data-i18n="decode.drop">…or drop an image here, or paste one.</div>
+
+  <div id="status" hidden role="status" aria-live="polite"><div class="spin"></div><span id="status-text"></span></div>
+  <div id="preview" hidden></div>
+  <div id="error" hidden role="alert"><span id="error-text"></span></div>
+
+  <section id="result" hidden aria-live="polite">
+    <h2 data-i18n="result.heading">Decoded</h2>
+    <div id="meta"></div>
+    <p id="warn" class="warn" hidden></p>
+    <div class="res-grid">
+      <div>
+        <textarea id="text" readonly aria-label="Decoded text" data-i18n-attr="aria-label:result.textLabel"></textarea>
+        <div id="rich" class="rich" hidden tabindex="0" aria-label="Decoded document" data-i18n-attr="aria-label:result.docLabel"></div>
+      </div>
+      <div>
+        <div id="map" aria-hidden="true"></div>
+        <div class="maplabel" data-i18n="result.mapLabel">Blocks: green read cleanly, amber repaired, red lost and rebuilt from the rest.</div>
+      </div>
+    </div>
+    <div class="row">
+      <button class="btn primary" id="copy" type="button" data-i18n="result.copy">Copy text</button>
+      <button class="btn" id="save" type="button" data-i18n="result.saveTxt">Save as .txt</button>
+    </div>
+  </section>
+
+  <section class="tips">
+    <h2 data-i18n="tipsDecode.heading">For a good read</h2>
+    <ul>
+      <li data-i18n="tipsDecode.1">Keep at least three of the four black corner squares in the picture.</li>
+      <li data-i18n="tipsDecode.2">Hold the phone roughly above the page; a slight angle is fine.</li>
+      <li data-i18n="tipsDecode.3">Even light, no flash glare. Sharp beats close.</li>
+    </ul>
+  </section>
+
+  </div>
+
+  <div id="mode-create" role="tabpanel" aria-labelledby="tab-create" hidden>
+  <p class="lead" data-i18n="create.lead">Type or paste a text – or choose a .txt or .rtf file – and turn it into a DuoScript page you can print. One A4 page holds about 5,000 bytes after compression.</p>
+  <p class="privacy"><span data-i18n="create.privacy">Everything happens on this device. Your text is never uploaded, and this part works offline too.</span></p>
+
+  <textarea id="ctext" class="ctext" placeholder="Type or paste your text here…" aria-label="Text to encode" data-i18n-attr="placeholder:create.placeholder; aria-label:create.textLabel"></textarea>
+  <div class="cfile-info" id="cfile-info" aria-live="polite"></div>
+  <div class="actions">
+    <label class="btn" for="cfile"><span data-i18n="create.file">Choose a .txt or .rtf file</span><input id="cfile" type="file" accept=".txt,.rtf,.md,text/plain,text/rtf,application/rtf"></label>
+    <label class="btn sizepick" for="csize"><span data-i18n="create.size">Size</span><select id="csize"><option value="auto" data-i18n="create.auto">Automatic – smallest that fits</option></select></label>
+  </div>
+  <div id="cinfo" class="cinfo" aria-live="polite"></div>
+  <button class="btn primary cmake" id="cmake" type="button" disabled data-i18n="create.make">Create page</button>
+
+  <section id="cresult" class="card" hidden aria-live="polite">
+    <h2 data-i18n="create.heading">Your DuoScript page</h2>
+    <div id="cmeta" class="mono-meta"></div>
+    <div id="ccheck" class="ccheck"></div>
+    <div id="cpreview"></div>
+    <div class="row">
+      <button class="btn primary" id="cpdf" type="button" data-i18n="create.pdf">Save as PDF (A4)</button>
+      <button class="btn" id="cpng" type="button" data-i18n="create.png">Save as PNG</button>
+    </div>
+  </section>
+
+  <section class="tips">
+    <h2 data-i18n="tipsCreate.heading">Good to know</h2>
+    <ul>
+      <li data-i18n="tipsCreate.1">Print at actual size (100 %), not “fit to page”: each dot should be 0.68 mm.</li>
+      <li data-i18n="tipsCreate.2">Plain text fits more than formatted RTF; both come back exactly as they went in.</li>
+      <li data-i18n="tipsCreate.3">Then try the other tab: photograph the printout and read it back.</li>
+    </ul>
+  </section>
+  </div>
+
+  <footer>
+    <span data-i18n-html="footer">DuoScript was invented in 1992 by my father, Hermann-Josef Guenther, and programmed by me in Borland C++; we never released it back then. This app was rebuilt from memory with AI in 2026. Background, source code, format description and a Python version: <a href="https://github.com/mguenther-nl/duoscript">github.com/mguenther-nl/duoscript</a> · MIT license.</span><span id="build" hidden>16</span>
+    <span id="lang" class="lang" hidden></span>
+  </footer>
+</main>
+<script type="module" src="js/i18n.js"></script>
+<script type="module" src="js/app.js"></script>
+<script type="module" src="js/create.js"></script>
+</body>
+</html>

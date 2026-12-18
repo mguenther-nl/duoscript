@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "duoscript"
+version = "1.0.0"
+description = "Store data on paper: a 1992 2D code with Hamming error correction, reconstructed – encode, print, scan or photograph, decode."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Matthias Guenther" }]
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24", "pillow>=10", "opencv-python-headless>=4.8", "scipy>=1.10"]
+keywords = ["paper backup", "2d barcode", "hamming code", "qr code history", "data on paper", "error correction"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Topic :: System :: Archiving :: Backup",
+  "Topic :: Multimedia :: Graphics",
+]
+
+[project.urls]
+Homepage = "https://github.com/mguenther-nl/duoscript"
+Article = "https://mguenther.nl"
+
+[project.scripts]
+duoscript = "duoscript.cli:main"
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
