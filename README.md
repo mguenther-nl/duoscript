@@ -4,7 +4,9 @@
 
 In 1992 my father had an idea: store information itself on paper, not a pointer to it. A phone number, a product code or a whole novel, printed as a grid of black and white dots, protected by Hamming codes and readable decades later with a scanner. I wrote the software in Borland C++. We called it DuoScript: two scripts on one page, text for people and dots for machines – [here's an example](examples/two-scripts.png), where the code says something the text doesn't. The same year, at Denso in Japan, work started on what became the QR code.
 
-The original code is on floppy disks I can't read yet. This repository is a reconstruction – from memory, with the help of AI – in modern Python, plus C and C++ versions that could have run on a 486. If the disks can still be read, I'll compare the original with this reconstruction and record here what memory got right and what it didn't.
+The original code is on floppy disks I can't read yet.  I'll probably need a [Greaseweazle](https://github.com/keirf/greaseweazle), an open-source USB board that reads floppy disks at the raw magnetic level.
+
+Therefore this repository is a reconstruction from memory, with the help of AI – in modern Python, plus C and C++ versions that could have run on a 486. If the disks can still be read, I'll compare the original with this reconstruction and record here what memory got right and what it didn't.
 
 ![A DuoScript page](examples/article-page.png)
 

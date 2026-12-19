@@ -150,6 +150,6 @@ Payload = `ncw / 2 − 4` bytes of compressed data. LZW roughly halves English t
 
 The original was written in Borland C++ 3.1 and ran on a 486 with 4 MB of memory under DOS in 1992 and 1993. Its programs ran in real mode – protected-mode DOS programs with DPMI came to Borland C++ only later – so a 1-bit A4 scan at 300 dpi, about 1 MB, had to sit in EMS memory (remembered). Borland C++ itself used EMS only to swap program code through its overlay manager; keeping data there took calls to the EMS driver or one of the EMS libraries of the time – which one we used isn't remembered.
 
-Printing had its own program, DUOJET, which chose which of the inkjet printer's dots to use, so the cells came out clean. Printer and scanner both worked at 300 dpi.
+Printing had its own program, DUOJET, which chose which of the dot matrix and inkjet printer's dots to use, so the cells came out clean. Printer and scanner both worked at 300 dpi.
 
 Would this reconstruction have run there? The encoder and the C version, yes: the cells of the largest code fit into a bit array of about 12 KB, and Hamming decoding needs a table of 16 codewords. The photo reader in section 7 would not – it is built for today's phones and computers. How the 1992 version followed stretch and skew with the rulers isn't remembered in detail.
