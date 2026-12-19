@@ -58,7 +58,7 @@ Right at the limit, luck decides. This page – real coffee, a marker blot over 
 | 2 × 2 blocks | about 57 × 73 mm | 316 bytes |
 | 8 × 8 blocks (A4) | about 179 × 244 mm | 5,116 bytes – about 9,000 characters of text |
 
-Each dot is 0.68 mm: 8 × 8 printer dots at 300 dpi, big enough for an unsteady hand scanner.
+Each dot is 0.68 mm: 8 × 8 printer dots at 300 dpi, big enough for a phone held in an unsteady hand. That size is a decision for today's phones, so it may differ from the original.
 
 ## How it works
 
@@ -94,7 +94,7 @@ gcc -O2 -std=c99 duoscript.c -o duoscript
 
 The reader can still get better without touching the format: curved or steeply photographed pages, a smarter search for pages right at the damage limit and cleaner handling of black marker.
 
-A new format could go further: Reed–Solomon codes instead of Hamming for more capacity and better resistance to large stains, grayscale or color for more data per dot, a longer checksum for fewer false results near the limit, and different corner squares – three instead of four so the orientation is clear at once, placed inside the code or left out entirely. They were there to find the code on a page full of text, which a camera today can also do by the code's edges. But a new format would no longer read the pages of 1992, and keeping that format alive is the point of this repository.
+A new format could go further: Reed–Solomon codes instead of Hamming for more capacity and better resistance to large stains, grayscale or color for more data per dot, a longer checksum for fewer false results near the limit, and different corner squares – three instead of four so the orientation is clear at once, placed inside the code or left out entirely. They were there to find the code on a page full of text, which a camera today can also do by the code's edges and I think they looked differently back then, but I cannot remember. A new format would no longer read the pages of 1992, and keeping that format alive was my point of this repository.
 
 ## Credits
 
@@ -102,11 +102,11 @@ A new format could go further: Reed–Solomon codes instead of Hamming for more 
 - **Masahiro Hara and his team at Denso,** for the QR code (1994), which answered the same questions – and two of them better: three corner squares that also show which way up the page is, and Reed-Solomon error correction.
 - **Oleh Yuschuk,** whose [PaperBack](https://www.ollydbg.de/Paperbak/) (2007) solved the same problem independently, 15 years later – "to reduce damages caused by coffee pots and other common dangers, blocks are distributed around the page." Version 1.10 by Michael Mohr; a macOS version, [PaperBack 2.0](https://github.com/mike-buffington/PaperBack-2.0), by Mike Buffington. If you want to back up large files on paper, use PaperBack: it holds about 100 times more per page.
 - **Delaunator** by Mapbox (ISC) and **robust-predicates** by Vladimir Agafonkin (public domain), bundled in the browser reader.
-- **My father,** who had the idea, and insisted I print my source code on paper. He was right.
+- My father **Hermann-Josef Guenther,** who had the idea, and insisted I print my source code on paper. He was right.
 
 ## Made with AI
 
-This reconstruction was written with Claude (Anthropic). The design decisions came from my memory; Claude wrote most of the code, including the JavaScript port of the reader, and I checked it against what I remember. Where my memory had gaps, Claude's first guesses were sometimes wrong in plausible ways – the spec lists what is remembered and what is assumed.
+This reconstruction was written with Claude (Anthropic). The design decisions came from my memory; Claude wrote most of the code, including the JavaScript port of the reader, and I checked it against what I remember. Where my memory had gaps, Claude's first guesses were sometimes wrong in plausible ways – the spec lists what is remembered and what is assumed. And I am sure I didn't remember all details correctly – but that's a different article.
 
 ## The story
 
