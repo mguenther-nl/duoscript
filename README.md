@@ -4,9 +4,9 @@
 
 In 1992 my father had an idea: store information itself on paper, not a pointer to it. A phone number, a product code or a whole novel, printed as a grid of black and white dots, protected by Hamming codes and readable decades later with a scanner. I wrote the software in Borland C++. We called it DuoScript: two scripts on one page, text for people and dots for machines – [here's an example](examples/two-scripts.png), where the code says something the text doesn't. The same year, at Denso in Japan, work started on what became the QR code.
 
-The original code is on floppy disks I can't read yet.  I'll probably need a [Greaseweazle](https://github.com/keirf/greaseweazle), an open-source USB board that reads floppy disks at the raw magnetic level.
+The original code is on floppy disks I can't read yet. I'll probably need a [Greaseweazle](https://github.com/keirf/greaseweazle), an open-source USB board that reads floppy disks at the raw magnetic level.
 
-Therefore this repository is a reconstruction from memory, with the help of AI – in modern Python, plus C and C++ versions that could have run on a 486. If the disks can still be read, I'll compare the original with this reconstruction and record here what memory got right and what it didn't.
+Therefore this repository is a reconstruction from memory, with the help of AI – in modern Python, plus C and C++ versions in the style of the time. If the disks can still be read, I'll compare the original with this reconstruction and record here what memory got right and what it didn't.
 
 ![A DuoScript page](examples/article-page.png)
 
@@ -77,7 +77,7 @@ The full format is in [docs/SPEC.md](docs/SPEC.md), including a table of what I 
 ## Repository
 
 - `src/duoscript/` – Python package: format, LZW, codec, rendering (PNG, PDF, PCX) and the scan and photo reader
-- `retro/duoscript.c`, `retro/duoscript.cpp` – C99 and C++17 versions, no libraries, PCX in and out – the way it might have run on a 486 with EMS memory
+- `retro/duoscript.c`, `retro/duoscript.cpp` – C99 and C++17 versions, no libraries, PCX in and out, in the style of the time. They keep the whole page in memory as one byte per pixel, about 6 MB at 300 dpi – more than a 1993 DOS machine with 4 MB had. To run there, they would have to work through the page in strips
 - `web/` – the browser app: the Python reader and encoder ported to plain JavaScript, no frameworks, no build step, nothing loaded from other sites
   - `web/js/core.js` – the format: Hamming, layout, LZW, CRC and decoding the cells
   - `web/js/reader.js` – finding the page in a photo, straightening it and reading the cells

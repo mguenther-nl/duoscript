@@ -1,6 +1,6 @@
 // Keeps the reader working offline: all files are stored on the device at the first visit.
 // Bump VERSION whenever a file changes, so devices fetch the new version on their next visit.
-const VERSION = "duoscript-16";   // also shown as the build in error details
+const VERSION = "duoscript-17";   // also shown as the build in error details
 const FILES = [
   "./", "index.html", "manifest.webmanifest",
   "js/app.js", "js/create.js", "js/i18n.js", "i18n/en.json", "i18n/de.json", "js/worker.js", "js/reader.js", "js/core.js", "js/imgops.js", "js/rtf.js",
@@ -25,7 +25,8 @@ self.addEventListener("install", (ev) => {
 self.addEventListener("activate", (ev) => {
   ev.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k))))
+      // Only DuoScript's own old caches: other apps on the same github.io origin keep theirs.
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith("duoscript-") && k !== VERSION).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });

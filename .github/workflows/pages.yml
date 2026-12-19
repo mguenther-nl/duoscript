@@ -1,11 +1,12 @@
-# Publishes the web reader in web/ to GitHub Pages on every push to main.
+# Runs the tests, then publishes the web reader in web/ to GitHub Pages on every push to main.
+# If a test fails, nothing is published.
 # One-time setup: Settings > Pages > Build and deployment > Source: "GitHub Actions".
 name: Publish web reader
 
 on:
   push:
     branches: [main]
-    paths: ["web/**", ".github/workflows/pages.yml"]
+    paths: ["web/**", "src/**", "tests/**", "examples/**", "retro/**", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
@@ -18,7 +19,34 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Python tests
+        run: |
+          pip install -e ".[test]"
+          pytest -q tests
+      - name: Browser reader matches the Python version
+        run: |
+          npm install --no-save pngjs
+          node tests/web_parity.mjs
+          node tests/i18n_keys.mjs
+      - name: C version round trip
+        run: |
+          gcc -O2 -std=c99 -Wall retro/duoscript.c -o /tmp/duoscript
+          /tmp/duoscript encode examples/hello.txt /tmp/hello.pcx
+          /tmp/duoscript decode /tmp/hello.pcx /tmp/hello.txt
+          cmp /tmp/hello.txt examples/hello.txt
+
   deploy:
+    needs: test
     runs-on: ubuntu-latest
     environment:
       name: github-pages
