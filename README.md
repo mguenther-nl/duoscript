@@ -16,6 +16,11 @@ Therefore this repository is a reconstruction from memory, with the help of AI �
 
 **In your browser:** [mguenther-nl.github.io/duoscript](https://mguenther-nl.github.io/duoscript/) – take a photo of a printed page with your phone, or choose a scan. Under *Create DuoScript* you can turn your own text or a .txt or .rtf file into a page, as an A4 PDF or a PNG. Everything happens on your device; nothing is uploaded. The app is available in English and German; it follows your phone's language, and you can switch in the footer. After the first visit it works offline, and you can add it to your home screen like an app – open it once from there while online.
 
+<p>
+  <img src="examples/reader-start.png" width="300" alt="The DuoScript reader on a phone: take a photo or choose an image">
+  <img src="examples/reader-decoded.png" width="300" alt="A page with a quarter torn off, decoded: 16 of 64 blocks rebuilt from the rest">
+</p>
+
 **On your computer:**
 
 ```bash
