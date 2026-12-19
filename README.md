@@ -12,6 +12,8 @@ Therefore this repository is a reconstruction from memory, with the help of AI �
 
 *This page holds a whole article – [We invented a QR code in 1992 – so did someone else](https://mguenther.nl/frontier/we-invented-a-qr-code-in-1992/) – as a formatted RTF document: about 9,700 bytes, LZW-compressed. Decode it yourself, then open it in Word, Pages or TextEdit.*
 
+I think I remember that an A4 page of DuoScript held about 20 KB. I assume we used a smaller dot size back then because we read the pages with a flatbed scanner, which presses the page flat against the glass and lights it evenly. A phone, by contrast, takes the picture freehand: a tiny lens held at an angle, a little camera shake, and image processing that smooths away the finest detail.
+
 ## Try it
 
 **In your browser:** [mguenther-nl.github.io/duoscript](https://mguenther-nl.github.io/duoscript/) – take a photo of a printed page with your phone, or choose a scan. Under *Create DuoScript* you can turn your own text or a .txt or .rtf file into a page, as an A4 PDF or a PNG. Everything happens on your device; nothing is uploaded. The app is available in English and German; it follows your phone's language, and you can switch in the footer. After the first visit it works offline, and you can add it to your home screen like an app – open it once from there while online.

@@ -8,8 +8,8 @@ It is a reconstruction. The original DuoScript (1992–1994) was designed by my 
 
 | Element | Source |
 |---|---|
-| The name: two scripts on one page – text for people, dots for machines | Remembered |
-| Hamming codes, 4/7 of the bits are information | Remembered |
+| The name: two scripts on one page – text for people, dots for machines | Remembered and labels on floppy disks|
+| Hamming codes, 4/7 of the bits are information, later "2D Hamming Code" (vertical and horizontal) | Remembered |
 | Survives a lost corner quarter of the page and a hole the size of a 5-mark coin (about 29 mm) | Remembered |
 | Black and white only, binary reading | Remembered |
 | PCX for scans and printouts | Remembered |
