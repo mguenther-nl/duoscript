@@ -6,3 +6,4 @@ dist/
 retro/duoscript
 retro/*.pcx
 node_modules/
+.DS_Store
