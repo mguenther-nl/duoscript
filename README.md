@@ -12,7 +12,7 @@ Therefore this repository is a reconstruction from memory, with the help of AI �
 
 *This page holds a whole article – [We invented a QR code in 1992 – so did someone else](https://mguenther.nl/frontier/we-invented-a-qr-code-in-1992/) – as a formatted RTF document: about 9,700 bytes, LZW-compressed. Decode it yourself, then open it in Word, Pages or TextEdit.*
 
-I think I remember that an A4 page of DuoScript held about 20 KB. I assume we used a smaller dot size back then because we read the pages with a flatbed scanner, which presses the page flat against the glass and lights it evenly. A phone, by contrast, takes the picture freehand: a tiny lens held at an angle, a little camera shake, and image processing that smooths away the finest detail.
+I think I remember that an A4 page of DuoScript held about 20 KB. I assume we used a smaller dot size back then because we read the pages with a flatbed scanner, which presses the page flat against the glass and lights it evenly. A phone, by contrast, takes the picture freehand: a tiny lens held at an angle, a little camera shake, and image processing that smooths away the finest detail. PaperBack shows what flatbed scans make possible: up to 100 times more per page. DuoScript gives up that capacity so that any phone can read the page.
 
 ## Try it
 
@@ -104,7 +104,7 @@ gcc -O2 -std=c99 duoscript.c -o duoscript
 
 The reader can still get better without touching the format: curved or steeply photographed pages, a smarter search for pages right at the damage limit and cleaner handling of black marker.
 
-A new format could go further: Reed–Solomon codes instead of Hamming for more capacity and better resistance to large stains, grayscale or color for more data per dot, a longer checksum for fewer false results near the limit, and different corner squares – three instead of four so the orientation is clear at once, placed inside the code or left out entirely. They were there to find the code on a page full of text, which a camera today can also do by the code's edges and I think they looked differently back then, but I cannot remember. A new format would no longer read the pages of 1992, and keeping that format alive was my point of this repository.
+A new format could go further: Reed–Solomon codes instead of Hamming for more capacity and better resistance to large stains, grayscale or color for more data per dot, a longer checksum for fewer false results near the limit, and different corner squares – three instead of four so the orientation is clear at once, placed inside the code or left out entirely. They were there to find the code on a page full of text, which a camera today can also do by the code's edges and I think they looked different back then, but I cannot remember. A new format would no longer read the pages of 1992, and keeping that format alive is my point of this repository.
 
 ## Credits
 
